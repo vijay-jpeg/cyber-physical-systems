@@ -5,7 +5,7 @@ This document is aimed at giving direction regarding code of conduct for contrib
 
 ## Collaboration and Direction
 
-Work for this project will be done in parallel, and we will have weekly meetings either online or in person to update each other and give guidance and input if someone is struggling on a task. The meeting schedule can be found at the bottom of this file. <br><br>
+Work for this project will be done in parallel, and we will have weekly meetings either online or in person to update each other and give guidance and input if someone is struggling on a task. The meeting schedule can be found at the bottom of this file. Additionally, the Monday meetings will be done in-person, unless someone cannot attend, then it will be moved to a time that suits everyone online. The other meetings will mainly be done online, however, if everyone agrees it can also be moved to in-person <br><br>
 The physical meetings will be done on the Gothenburg University Campus, whilst digital meetings will be done through Discord. <br><br>
 Furthermore, any discussions or updates between these meetings will take place through Discord, this is also where we will ensure every member of the group stays informed regarding progress or potential roadblocks. Additionally, updates can be viewed in our GitLab repository and every member is urged to keep up to date on the current version of the project<br><br>
 Any conflict in the group will be solved by the group members involved, and if that does not suffice, it will be solved through the help of an intermediary in the group. If two group members are having a conflict, a third member should help resolve it. In extreme cases we will make reports to the University if we cannot figure it out between ourselves. <br><br>
