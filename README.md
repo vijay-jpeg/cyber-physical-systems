@@ -1,5 +1,8 @@
 # 2026-group-03
 
+### Status
+[![pipeline status](https://git.chalmers.se/courses/dit638/students/2026-group-03/badges/main/pipeline.svg)](https://git.chalmers.se/courses/dit638/students/2026-group-03/-/commits/main)
+
 ## Tools Required
 To build this project on a new machine, ensure the following tools are installed:
 - Git
