@@ -21,7 +21,7 @@ int sum(int a, int b){
 ```
 ## Knowledge Transfer
 
-We make sure everyone in the group understands what is going on in the project. During our weekly meetings, each member gives a short update on what they worked on. If someone learns something useful, they share it with the group on Discord. We also use code reviews in Merge Requests as a way to learn from each other, since the reviewer needs to understand the changes before approving.
+We make sure everyone in the group understands what is going on in the project. During our weekly meetings, each member gives a short update on what they worked on. If someone learns something useful, they share it with the group on Discord. We also use code reviews in Merge Requests as a way to learn from each other, since the reviewer needs to understand the changes before approving. We also keep our GitLab repository up to date with clear commit messages and Merge Requests, so that the teacher can follow our progress and see what we have been working on at any time.
 
 ### Meeting Schedule
 - Monday:
