@@ -26,7 +26,9 @@ services:
 
 stages:
   - build
+  - coverage
   - deploy
+
 
 # Display information before we start the build.
 before_script:
@@ -57,3 +59,29 @@ release:
   - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ /^v\d\.\d\.\d$/' # Ensure there is a tag for deployment by not deploying if the tags are empty
     when: on_success
   - when: never
+
+code-coverage:
+  tags:
+    - docker-build
+  stage: coverage
+  script:
+    - docker run --rm -v "$PWD":/workspace -w /workspace ubuntu:22.04 bash -c "
+        apt-get update -q &&
+        apt-get install -y cmake g++ lcov &&
+        mkdir -p build && cd build &&
+        cmake .. &&
+        make &&
+        ctest --output-on-failure &&
+        cd .. &&
+        lcov --capture --directory build --output-file coverage.info --ignore-errors mismatch &&
+        lcov --remove coverage.info '/usr/*' '*/catch.hpp' --output-file coverage.info &&
+        lcov --list coverage.info"
+  coverage: '/Total.*?(\d+\.\d+%)/'
+  artifacts:
+    paths:
+      - coverage.info
+    expire_in: never
+  rules:
+  - if: '$CI_COMMIT_TAG'
+    when: never
+  - when: on_success
