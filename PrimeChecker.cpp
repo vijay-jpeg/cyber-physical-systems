@@ -14,4 +14,4 @@ bool PrimeChecker::isPrime(uint16_t n) {
         }
     }
     return retVal;
-}
+ }
