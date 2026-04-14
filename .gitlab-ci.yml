@@ -64,18 +64,21 @@ code-coverage:
   tags:
     - docker-build
   stage: coverage
+  image: ubuntu:22.04
+  services: []
+  before_script:
+    - apt-get update -q
+    - apt-get install -y cmake g++ lcov
   script:
-    - docker run --rm -v "$CI_PROJECT_DIR":/workspace ubuntu:22.04 bash -c "
-        apt-get update -q &&
-        apt-get install -y cmake g++ lcov &&
-        mkdir -p /workspace/build &&
-        cd /workspace/build &&
-        cmake /workspace &&
-        make &&
-        ctest --output-on-failure &&
-        lcov --capture --directory /workspace/build --output-file /workspace/coverage.info &&
-        lcov --remove /workspace/coverage.info '/usr/*' '*/catch.hpp' --output-file /workspace/coverage.info &&
-        lcov --list /workspace/coverage.info"
+    - mkdir -p build
+    - cd build
+    - cmake ..
+    - make
+    - ctest --output-on-failure
+    - cd ..
+    - lcov --capture --directory build --output-file coverage.info
+    - lcov --remove coverage.info '/usr/*' '*/catch.hpp' --output-file coverage.info
+    - lcov --list coverage.info
   coverage: '/Total.*?(\d+\.\d+%)/'
   artifacts:
     paths:
