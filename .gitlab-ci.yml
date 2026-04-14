@@ -68,8 +68,8 @@ code-coverage:
     - docker run --rm -v "$PWD":/workspace -w /workspace ubuntu:22.04 bash -c "
         apt-get update -q &&
         apt-get install -y cmake g++ lcov &&
-        mkdir -p build && cd build &&
-        cmake .. &&
+        mkdir -p /workspace/build && cd /workspace/build &&
+        cmake /workspace &&
         make &&
         ctest --output-on-failure &&
         cd .. &&
