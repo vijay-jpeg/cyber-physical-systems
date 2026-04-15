@@ -1,4 +1,0 @@
-FROM ollama/ollama:latest
-
-# start ollama and pull the model during the build process
-RUN (ollama serve &) && sleep 5 && ollama pull tinyllama

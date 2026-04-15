@@ -20,11 +20,14 @@ image: docker:19.03.3
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
+  LLM_IMAGE: $CI_REGISTRY_IMAGE/ollama-lint:latest
 
 services:
   - name: docker:19.03.3-dind
 
 stages:
+  - prepare
+  - lint
   - build
   - coverage
   - deploy
@@ -34,6 +37,42 @@ stages:
 before_script:
   - docker info
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+setup-llm:
+  tags:
+    - docker-build
+  stage: prepare
+  script:
+  - |
+    if docker pull $LLM_IMAGE; then
+      echo "LLM image already exists. Skipping model build."
+    else
+      echo "LLM image not found. Building the model..."
+      # create a temporary docker file to build the ollama image
+      echo "FROM ollama/ollama:latest" > Dockerfile.ollama
+      echo "RUN (ollama serve &) && sleep 5 && ollama pull tinyllama" >> Dockerfile.ollama
+      docker build -t $LLM_IMAGE -f Dockerfile.ollama .
+      docker push $LLM_IMAGE
+    fi
+  rules:
+  - if: '$CI_COMMIT_TAG'
+    when: never
+  - when: on_success
+
+lint-commit:
+  stage: lint
+  image: python:3.12-slim
+  services:
+  - name: $LLM_IMAGE
+    alias: ollama-server
+  script:
+  - pip install requests
+  - python3 check_commit.py
+  needs: ["setup-llm"]
+  rules:
+  - if: '$CI_COMMIT_TAG'
+    when: never
+  - when: on_success
 
 # This section describes what shall be done to build and test the project.
 build-and-test:
