@@ -26,7 +26,7 @@ def get_commit_rules():
 def check_message():
     rules = get_commit_rules()
     
-    response = requests.post("http://localhost:11434/api/generate", 
+    response = requests.post("http://ollama-server:11434/api/generate", 
         json={
             "model": "tinyllama", 
             "prompt": f"You are a git expert. Check this commit against these rules {rules}. If it's good, say 'PASS'. If bad, refactor the message to fit the rules",
