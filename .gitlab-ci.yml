@@ -67,8 +67,9 @@ lint-commit:
   services:
   - name: $LLM_IMAGE
     alias: ollama-server
-  script:
+  before_script:
   - pip install requests
+  script:
   - python3 check_commit.py
   needs: ["setup-llm"]
   rules:
