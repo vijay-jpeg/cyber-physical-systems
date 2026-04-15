@@ -60,7 +60,7 @@ setup-llm:
   - when: on_success
 
 lint-commit:
-  tag:
+  tags:
     - docker-build
   stage: lint
   image: python:3.12-slim
