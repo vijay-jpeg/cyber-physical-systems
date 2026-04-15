@@ -24,6 +24,10 @@ def get_commit_rules():
         return None
 
 def check_message():
+    if COMMIT_MSG.startswith("Merge branch") or COMMIT_MSG.startswith("Merge remote-tracking"):
+        print("Skipping lint on merge commits.")
+        return
+
     default_rules = """
     COMMIT RULES:
     1. Format: "<type>: <summary>"
