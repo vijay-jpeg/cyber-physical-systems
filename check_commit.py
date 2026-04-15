@@ -10,7 +10,7 @@ TOKEN = os.getenv("GITLAB_COMMIT_TOKEN")
 
 def get_commit_rules():
     try:
-        with open("AGENT.md", "r") as f:
+        with open("AGENTS.md", "r") as f:
             content = f.read()
         
         pattern = r"## Commit Message Convention(.*?)(?=\n##|$)"
@@ -19,32 +19,58 @@ def get_commit_rules():
         if match:
             return match.group(1).strip()
         else:
-            return "Follow standard git commit conventions."
+            return None
     except FileNotFoundError:
-        return "No rules found."
+        return None
 
 def check_message():
-    rules = get_commit_rules()
+    default_rules = """
+    COMMIT RULES:
+    1. Format: "<type>: <summary>"
+    2. Allowed Types: feat, fix, docs, refactor, test, chore
+    3. Punctuation: No period at the end
+    4. Length: Summary under 50 chars
+    5. Content: Must be meaningful (not "fix stuff")
+
+    EXAMPLES:
+    - PASS: "feat: Add user login"
+    - FAIL: "added logic." (Missing type, wrong mood, has period)
+    """
     
+    rules = get_commit_rules() or default_rules
+
+    prompt = f"""
+    Rules:
+    {rules}
+
+    Commit Message to check: "{COMMIT_MSG}"
+
+    Task: If the message follows all rules, reply ONLY with the word 'PASS'.
+    If it fails, explain the violation and provide a refactored version.
+    """
+
     response = requests.post("http://ollama-server:11434/api/generate", 
         json={
             "model": "tinyllama", 
-            "prompt": f"You are a git expert. Check this commit against these rules {rules}. If it's good, say 'PASS'. If bad, refactor the message to fit the rules",
-            "stream": False
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "temperature": 0
+            }
         })
     
-    result = response.json().get("response", "")
+    result = response.json().get("response", "").strip()
 
-    if "PASS" not in result.upper():
+    if "PASS" == result.upper()[:4]:
+        print("Commit message looks good")
+    else:
         print("Commit message does not comply with convention... \n")
         post_comment(result)
-    
-    else: print("Commit message looks good")
 
 def post_comment(feedback):
     url = f"{API_URL}/projects/{PROJECT_ID}/repository/commits/{COMMIT_SHA}/comments"
     headers = {"PRIVATE-TOKEN": TOKEN}
-    data = {"note": f"**Commit Message Lint Warning**\n\n{feedback}"}
+    data = {"note": f"**Commit Message Format Deviation Warning**\n\n{feedback}"}
     requests.post(url, headers=headers, data=data)
     print("See commit comment")
 
