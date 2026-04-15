@@ -36,13 +36,17 @@ def check_message():
     result = response.json().get("response", "")
 
     if "PASS" not in result.upper():
+        print("Commit message does not comply with convention... \n")
         post_comment(result)
+    
+    else: print("Commit message looks good")
 
 def post_comment(feedback):
     url = f"{API_URL}/projects/{PROJECT_ID}/repository/commits/{COMMIT_SHA}/comments"
     headers = {"PRIVATE-TOKEN": TOKEN}
     data = {"note": f"**Commit Message Lint Warning**\n\n{feedback}"}
     requests.post(url, headers=headers, data=data)
+    print("See commit comment")
 
 if __name__ == "__main__":
     check_message()
