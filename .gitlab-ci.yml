@@ -67,6 +67,8 @@ lint-commit:
   services:
   - name: $LLM_IMAGE
     alias: ollama-server
+    variables:
+      OLLAMA_HOST: "0.0.0.0"
   before_script:
   - pip install requests
   script:
