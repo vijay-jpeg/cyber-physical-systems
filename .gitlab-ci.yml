@@ -128,6 +128,7 @@ code-coverage:
   services: []
   before_script:
     - apt-get update -q
+    - ln -snf /usr/share/zoneinfo/$CONTAINER_TIMEZONE /etc/localtime && echo $CONTAINER_TIMEZONE > /etc/timezone
     - apt-get install -y cmake g++ lcov libopencv-dev
   script:
     - mkdir -p build
