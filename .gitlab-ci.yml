@@ -128,7 +128,7 @@ code-coverage:
   services: []
   before_script:
     - apt-get update -q
-    - apt-get install -y cmake g++ lcov
+    - apt-get install -y cmake g++ lcov libopencv-dev
   script:
     - mkdir -p build
     - cd build
