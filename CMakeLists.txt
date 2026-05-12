@@ -105,6 +105,7 @@ add_dependencies(${PROJECT_NAME} generate_opendlv_standard_message_set_hpp)
 install(TARGETS ${PROJECT_NAME} DESTINATION bin COMPONENT ${PROJECT_NAME})
 ################################################################################
 # Add Tests
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --coverage")
 enable_testing()
 add_executable(${PROJECT_NAME}-Runner algorithm_tester.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/groundSteeringRequestAlgorithm.cpp)
 target_link_libraries(${PROJECT_NAME}-Runner ${LIBRARIES})
