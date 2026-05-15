@@ -93,7 +93,47 @@ int32_t main(int32_t argc, char **argv) {
 
                 // TODO: Do something with the frame.
                 // Example: Draw a red rectangle and display image.
-                // cv::rectangle(img, cv::Point(50, 50), cv::Point(100, 100), cv::Scalar(0,0,255));
+
+                cv::Mat hsv;
+                // Convert from RGB (or BGR since opencv flips the bits)
+                cv::cvtColor(img, hsv, cv::COLOR_BGR2HSV);
+                // Set scales for blue cones to be detected
+                cv::Scalar hsvBlueLow(110, 50, 50);
+                cv::Scalar hsvBlueHigh(130, 255, 255);
+                // Create a mat where we can put the filtered image
+                cv::Mat detectedBlueCones;
+                // Set the detected mat as anything in the hsv mat that is within the range low and high
+                cv::inRange(hsv, hsvBlueLow, hsvBlueHigh, detectedBlueCones);
+                
+
+                // Repeat for yellow cones to get both sides
+                cv::Scalar hsvYellowLow(20, 100, 100);
+                cv::Scalar hsvYellowHigh(35, 255, 255);
+                cv::Mat detectedYellowCones;
+                cv::inRange(hsv, hsvYellowLow, hsvYellowHigh, detectedYellowCones);
+                
+                // Make a mat for all detected cones 
+                cv::Mat detectedCones;
+                // Puts the detected cones from both the blue and yellow mat into the combined mat
+                cv::bitwise_or(detectedBlueCones, detectedYellowCones, detectedCones);
+                
+                // Make a list to put the contours in
+                std::vector<std::vector<cv::Point>> contours;
+                // Find contours in the filtered black/white image, then apply some algorithms, you can view the algorithms here for more information
+                // https://docs.opencv.org/3.4/d3/dc0/group__imgproc__shape.html#ga4303f45752694956374734a03c54d5ff
+                // https://docs.opencv.org/3.4/d3/dc0/group__imgproc__shape.html#ga819779b9857cc2f8601e6526a3a5bc71
+                cv::findContours(detectedCones, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+
+                for (const auto& contour : contours) {
+                    if (cv::contourArea(contour) > 40) { // filter out small groups
+                        if (cv::contourArea(contour) < 800) { // Filter out very large groups
+                            cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
+                            cv::rectangle(detectedCones, box, cv::Scalar(240, 100, 100), 2); // draw the box to the detected cones img
+                        }
+                    }
+                }
+
+                cv::imshow("Detected Cones", detectedCones);
 
                 
 
