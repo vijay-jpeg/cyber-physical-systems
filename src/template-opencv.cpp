@@ -122,16 +122,35 @@ int32_t main(int32_t argc, char **argv) {
                 // Find contours in the filtered black/white image, then apply some algorithms, you can view the algorithms here for more information
                 // https://docs.opencv.org/3.4/d3/dc0/group__imgproc__shape.html#ga4303f45752694956374734a03c54d5ff
                 // https://docs.opencv.org/3.4/d3/dc0/group__imgproc__shape.html#ga819779b9857cc2f8601e6526a3a5bc71
-                cv::findContours(detectedCones, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-
+                cv::findContours(detectedBlueCones, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+		float bluex = 0;
+		float bluey = 0;
                 for (const auto& contour : contours) {
                     if (cv::contourArea(contour) > 40) { // filter out small groups
-                        if (cv::contourArea(contour) < 800) { // Filter out very large groups
-                            cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
+                        if (cv::contourArea(contour) < 800) { // Filter out very large group 
+				 cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
                             cv::rectangle(detectedCones, box, cv::Scalar(240, 100, 100), 2); // draw the box to the detected cones img
+				bluex = box.x;
+				bluey = box.y;
                         }
                     }
                 }
+
+		std::vector<std::vector<cv::Point>> yellowContours;
+		cv::findContours(detectedYellowCones, yellowContours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
+                float yellowx = 0;
+                float yellowy = 0;
+                for (const auto& contour : yellowContours) {
+                    if (cv::contourArea(contour) > 40) { // filter out small groups
+                        if (cv::contourArea(contour) < 800) { // Filter out very large group
+                                 cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
+                            cv::rectangle(detectedCones, box, cv::Scalar(240, 100, 100), 2); // draw the box to the det>
+                                yellowx = box.x;
+                                yellowy = box.y;
+                        }
+                    }
+		}
+		std::cout << "blue x: " << bluex << " yellow x: " << yellowx << std::endl;
 
                 cv::imshow("Detected Cones", detectedCones);
 
