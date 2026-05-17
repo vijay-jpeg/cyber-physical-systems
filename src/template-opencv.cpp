@@ -150,7 +150,17 @@ int32_t main(int32_t argc, char **argv) {
                         }
                     }
 		}
-		std::cout << "blue x: " << bluex << " yellow x: " << yellowx << std::endl;
+		// steering wheel calculations
+		int maxWidth = img.cols;
+		if (yellowx == 0) yellowx = maxWidth;
+		float midpoint = (bluex + yellowx) / 2.0;
+		float centreFrame = maxWidth / 2.0;
+		int pixelOffset = centreFrame - midpoint;
+
+		float finalSteeringAngle = pixelOffset * 0.002;
+
+
+		std::cout << "blue x: " << bluex << " yellow x: " << yellowx <<" steering angle: > " << finalSteeringAngle << std::endl;
 
                 cv::imshow("Detected Cones", detectedCones);
 
@@ -159,7 +169,7 @@ int32_t main(int32_t argc, char **argv) {
                 // If you want to access the latest received ground steering, don't forget to lock the mutex:
                 {
                     std::lock_guard<std::mutex> lck(gsrMutex);
-                    //std::cout << "main: groundSteering = " << gsr.groundSteering() << std::endl; // Comment out unnecessary prints
+                    std::cout << "main: groundSteering = " << gsr.groundSteering() <<"\\\\\\\\ our steering angle"<< finalSteeringAngle << std::endl; // Comment out unnecessary prints
                     char* group = "group-03;";
                     int64_t sampleTimeStampSeconds = frameTimeStamp.seconds();
                     int64_t sampleTimeStampMs = frameTimeStamp.microseconds();
@@ -180,4 +190,3 @@ int32_t main(int32_t argc, char **argv) {
     }
     return retCode;
 }
-
