@@ -157,7 +157,7 @@ int32_t main(int32_t argc, char **argv) {
 		float centreFrame = maxWidth / 2.0;
 		int pixelOffset = centreFrame - midpoint;
 
-		float finalSteeringAngle = pixelOffset * 0.002;
+		float finalSteeringAngle = pixelOffset * 0.002; // 0.002 arbitrary number that scales down pixels to a steering angle
 
 
 		std::cout << "blue x: " << bluex << " yellow x: " << yellowx <<" steering angle: > " << finalSteeringAngle << std::endl;
