@@ -179,7 +179,7 @@ int32_t main(int32_t argc, char **argv) {
 		int pixelOffset = centreFrame - midpoint + midpointPixelOffset * lowerSide;
 		float steeringAngleCap = 0.30; // assumes steering angle is capped at .3
 
-		float finalSteeringAngle = pixelOffset * 0.002; // 0.002 arbitrary number that scales down pixels to a steering angle
+		float finalSteeringAngle = pixelOffset * 0.0015; // 0.0015 arbitrary number that scales down pixels to a steering angle
 		if (finalSteeringAngle > steeringAngleCap) finalSteeringAngle = steeringAngleCap;
 		if (finalSteeringAngle < -steeringAngleCap) finalSteeringAngle = -steeringAngleCap; 
 
