@@ -72,6 +72,8 @@ int32_t main(int32_t argc, char **argv) {
             od4.dataTrigger(opendlv::proxy::GroundSteeringRequest::ID(), onGroundSteeringRequest);
 
             // Endless loop; end the program by pressing Ctrl-C.
+            int outside = 0;
+            int inside = 0;
             while (od4.isRunning()) {
                 // OpenCV data structure to hold an image.
                 cv::Mat img;
@@ -177,14 +179,19 @@ int32_t main(int32_t argc, char **argv) {
                 // If you want to access the latest received ground steering, don't forget to lock the mutex:
                 {
                     std::lock_guard<std::mutex> lck(gsrMutex);
-                    std::cout << "main: groundSteering = " << gsr.groundSteering() <<"\\\\\\\\ our steering angle"<< finalSteeringAngle << std::endl; // Comment out unnecessary prints
+                    //std::cout << "main: groundSteering = " << gsr.groundSteering() <<"\\\\\\\\ our steering angle"<< finalSteeringAngle << std::endl; // Comment out unnecessary prints
+                    float diff = abs(gsr.groundSteering()) - abs(finalSteeringAngle);
+                    if(diff < 0.1 && diff > -0.1){
+                        inside++;
+                    }
+                    else{
+                        outside++;
+                    }
                     char* group = "group-03;";
                     int64_t sampleTimeStampSeconds = frameTimeStamp.seconds();
                     int64_t sampleTimeStampMs = frameTimeStamp.microseconds();
-
-                    int64_t steeringWheelAngle = 0;
                     
-                    std::cout << group << sampleTimeStampSeconds << sampleTimeStampMs << ";" << steeringWheelAngle << std::endl;
+                    std::cout << group << sampleTimeStampSeconds << sampleTimeStampMs << ";" << finalSteeringAngle << std::endl;
                 }
 
                 // Display image on your screen.
@@ -192,7 +199,10 @@ int32_t main(int32_t argc, char **argv) {
                     cv::imshow(sharedMemory->name().c_str(), img);
                     cv::waitKey(1);
                 }
+                float percentage = static_cast<float>(inside) / (inside + outside);
+                std::cout << "Percentage: " << percentage << std::endl;
             }
+            
         }
         retCode = 0;
     }
