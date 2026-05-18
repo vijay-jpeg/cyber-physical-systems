@@ -126,13 +126,13 @@ int32_t main(int32_t argc, char **argv) {
                 // https://docs.opencv.org/3.4/d3/dc0/group__imgproc__shape.html#ga819779b9857cc2f8601e6526a3a5bc71
                 cv::findContours(detectedBlueCones, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
 		float bluex = 0;
-		float bluey = img.rows;
+		float bluey = 0;
                 for (const auto& contour : contours) {
                     if (cv::contourArea(contour) > 40) { // filter out small groups
                         if (cv::contourArea(contour) < 800) { // Filter out very large group 
 				 cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
                             cv::rectangle(detectedCones, box, cv::Scalar(240, 100, 100), 2); // draw the box to the detected cones img
-				if (box.y < bluey) {
+				if (box.y > bluey) {
 					bluex = box.x;
 					bluey = box.y;
 				}
@@ -144,13 +144,13 @@ int32_t main(int32_t argc, char **argv) {
 		std::vector<std::vector<cv::Point>> yellowContours;
 		cv::findContours(detectedYellowCones, yellowContours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
                 float yellowx = 0;
-                float yellowy = img.rows;
+                float yellowy = 0;
                 for (const auto& contour : yellowContours) {
                     if (cv::contourArea(contour) > 40) { // filter out small groups
                         if (cv::contourArea(contour) < 800) { // Filter out very large group
                                  cv::Rect box = cv::boundingRect(contour); // Create a box around the contour
                             cv::rectangle(detectedCones, box, cv::Scalar(240, 100, 100), 2); // draw the box to the det>
-				if (box.y < yellowy){
+				if (box.y > yellowy){
 					yellowx = box.x;
 					yellowy = box.y;
 				}
@@ -162,7 +162,21 @@ int32_t main(int32_t argc, char **argv) {
 		if (yellowx == 0) yellowx = maxWidth;
 		float midpoint = (bluex + yellowx) / 2.0;
 		float centreFrame = maxWidth / 2.0;
-		int pixelOffset = centreFrame - midpoint;
+        
+        int maxHeight = img.rows;
+
+        float heightDiff = bluey - yellowy;
+
+        int lowerSide = heightDiff > 0 ? 1 : -1; 
+
+        int heightDiffPercentage = (heightDiff / maxHeight) * 100;
+
+        int midpointPixelOffset = heightDiffPercentage / 10;
+
+
+
+
+		int pixelOffset = centreFrame - midpoint + midpointPixelOffset * lowerSide;
 		float steeringAngleCap = 0.30; // assumes steering angle is capped at .3
 
 		float finalSteeringAngle = pixelOffset * 0.002; // 0.002 arbitrary number that scales down pixels to a steering angle
