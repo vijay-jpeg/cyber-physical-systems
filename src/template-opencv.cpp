@@ -195,10 +195,10 @@ int32_t main(int32_t argc, char **argv) {
                     std::lock_guard<std::mutex> lck(gsrMutex);
                     //std::cout << "main: groundSteering = " << gsr.groundSteering() <<"\\\\\\\\ our steering angle"<< finalSteeringAngle << std::endl; // Comment out unnecessary prints
                     float diff = abs(gsr.groundSteering()) - abs(finalSteeringAngle);
-                    if(diff < 0.1 && diff > -0.1){
+                    if(diff < 0.1 && diff > -0.1 && gsr.groundSteering() != 0){
                         inside++;
                     }
-                    else{
+                    else if (gsr.groundSteering() != 0){
                         outside++;
                     }
                     char* group = "group-03;";
