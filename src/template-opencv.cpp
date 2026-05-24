@@ -186,10 +186,6 @@ int32_t main(int32_t argc, char **argv) {
 
 		std::cout << "blue x: " << bluex << " yellow x: " << yellowx <<" steering angle: > " << finalSteeringAngle << std::endl;
 
-                cv::imshow("Detected Cones", detectedCones);
-
-                
-
                 // If you want to access the latest received ground steering, don't forget to lock the mutex:
                 {
                     std::lock_guard<std::mutex> lck(gsrMutex);
@@ -202,15 +198,14 @@ int32_t main(int32_t argc, char **argv) {
                         outside++;
                     }
                     char* group = "group-03;";
-                    int64_t sampleTimeStampSeconds = frameTimeStamp.seconds();
-                    int64_t sampleTimeStampMs = frameTimeStamp.microseconds();
-                    
-                    std::cout << group << sampleTimeStampSeconds << sampleTimeStampMs << ";" << finalSteeringAngle << std::endl;
+                    int64_t sampleTimeStamp = (int64_t)frameTimeStamp.seconds() * 1000000LL + (int64_t)frameTimeStamp.microseconds();
+                    std::cout << group << sampleTimeStamp << ";" << finalSteeringAngle << std::endl;
                 }
 
                 // Display image on your screen.
                 if (VERBOSE) {
                     cv::imshow(sharedMemory->name().c_str(), img);
+                    cv::imshow("Detected Cones", detectedCones);
                     cv::waitKey(1);
                 }
                 float percentage = static_cast<float>(inside) / (inside + outside);
